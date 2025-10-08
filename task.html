@@ -1,0 +1,458 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Smart Task Manager</title>
+<style>
+:root {
+  --primary: #4f46e5;
+  --secondary: #6366f1;
+  --accent: #8b5cf6;
+  --light-bg: #f8faff;
+  --dark-bg: #0f172a;
+  --text-dark: #1e1e2f;
+  --text-light: #f9fafb;
+  --success: #10b981;
+  --danger: #ef4444;
+  --warning: #f59e0b;
+}
+
+/* Global */
+* {
+  margin: 0; padding: 0; box-sizing: border-box;
+  font-family: "Poppins", sans-serif;
+  transition: all 0.3s ease;
+}
+
+body {
+  display: flex;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  min-height: 100vh;
+  color: var(--text-dark);
+}
+
+/* Sidebar */
+.sidebar {
+  width: 300px;
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(15px);
+  border-right: 2px solid rgba(255, 255, 255, 0.2);
+  padding: 40px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-radius: 0 25px 25px 0;
+  box-shadow: 4px 0 15px rgba(0,0,0,0.2);
+}
+.sidebar h3 {
+  text-align: center;
+  font-size: 26px;
+  margin-bottom: 30px;
+  color: white;
+  letter-spacing: 1px;
+}
+.sidebar ul { list-style: none; }
+.sidebar ul li {
+  padding: 14px 20px;
+  border-radius: 12px;
+  margin-bottom: 10px;
+  font-weight: 500;
+  font-size: 18px;
+  cursor: pointer;
+  color: white;
+  text-align: center;
+  border: 1px solid transparent;
+}
+.sidebar ul li:hover, .sidebar ul li.active {
+  background: white;
+  color: var(--primary);
+  border: 1px solid var(--secondary);
+  font-weight: 600;
+  transform: scale(1.05);
+}
+
+/* Remove All Button */
+.clear-all {
+  background: var(--danger);
+  border: none;
+  color: white;
+  padding: 14px;
+  border-radius: 12px;
+  font-weight: bold;
+  font-size: 17px;
+  cursor: pointer;
+}
+.clear-all:hover {
+  background: #dc2626;
+}
+
+/* Main Area */
+.main {
+  flex: 1;
+  background: var(--light-bg);
+  border-radius: 25px 0 0 25px;
+  margin: 25px;
+  padding: 30px 50px;
+  overflow-y: auto;
+}
+
+/* Header */
+.header {
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+  color: white;
+  padding: 25px 40px;
+  border-radius: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+.header h1 { font-size: 30px; font-weight: 600; letter-spacing: 1px; }
+.theme-toggle { font-size: 28px; cursor: pointer; }
+
+/* Add Task Container */
+.add-task-container {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 30px;
+  margin-top: 40px;
+}
+
+/* Add Task Form */
+.task-form {
+  background: white;
+  padding: 35px;
+  border-radius: 18px;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+  width: 65%;
+  border-left: 6px solid var(--accent);
+}
+.task-form input, .task-form select {
+  width: 100%;
+  padding: 14px 15px;
+  margin-bottom: 16px;
+  font-size: 16px;
+  border-radius: 10px;
+  border: 1px solid #ccc;
+  outline: none;
+  background: #f9f9ff;
+}
+.task-form input:focus, .task-form select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 6px rgba(139, 92, 246, 0.4);
+}
+.task-form button {
+  width: 100%;
+  padding: 15px;
+  background: var(--primary);
+  border: none;
+  color: white;
+  font-size: 17px;
+  border-radius: 10px;
+  font-weight: bold;
+  cursor: pointer;
+}
+.task-form button:hover { background: var(--secondary); }
+
+/* Aside Image */
+aside {
+  width: 90%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+aside img {
+  width: 100%;
+  border-radius: 50px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  object-fit: cover;
+}
+
+/* Task List */
+.task-list {
+  list-style: none;
+  margin-top: 30px;
+}
+.task-item {
+  background: white;
+  border-left: 5px solid var(--primary);
+  margin: 15px 0;
+  padding: 20px 25px;
+  border-radius: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+}
+.task-item.completed {
+  background: #e9ffe5;
+  border-left: 5px solid var(--success);
+  color: gray;
+  text-decoration: line-through;
+}
+.task-info h4 {
+  font-size: 19px;
+  margin-bottom: 6px;
+}
+.task-info small {
+  display: block;
+  font-size: 15px;
+  color: #555;
+}
+
+/* Buttons */
+.task-actions button {
+  margin-left: 8px;
+  border: none;
+  padding: 9px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  color: white;
+}
+.done { background: var(--success); }
+.important { background: var(--warning); color: black; }
+.edit { background: var(--secondary); }
+.delete { background: var(--danger); }
+
+/* Progress Bar */
+.progress-container {
+  background: #dbeafe;
+  border-radius: 10px;
+  margin-top: 20px;
+  overflow: hidden;
+}
+.progress-bar {
+  height: 10px;
+  width: 0%;
+  background: var(--success);
+  transition: width 0.4s ease;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  top: 25px;
+  right: 25px;
+  background: var(--success);
+  color: white;
+  padding: 12px 18px;
+  border-radius: 10px;
+  opacity: 0;
+  transform: translateY(-20px);
+  transition: all 0.4s ease;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+/* Dark Mode */
+body.dark {
+  background: var(--dark-bg);
+  color: var(--text-light);
+}
+body.dark .main { background: #1e293b; }
+body.dark .task-form, body.dark .task-item { background: #334155; color: white; }
+body.dark .header { background: linear-gradient(90deg, #0ea5e9, #6366f1); }
+</style>
+</head>
+
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div>
+      <h3>Heyyy,,Dharsh!!⚡👋 </h3>
+      <ul>
+        <li class="active" onclick="showSection('add', this)">Add Task</li>
+        <li onclick="showSection('all', this)">All Tasks</li>
+        <li onclick="showSection('Professional', this)">Professional</li>
+        <li onclick="showSection('personal', this)">Personal</li>
+        <li onclick="showSection('important', this)">Important</li>
+        <li onclick="showSection('completed', this)">Completed</li>
+        <li onclick="showSection('incomplete', this)">Incomplete</li>
+      </ul>
+    </div>
+    <button class="clear-all" onclick="clearAll()">🗑 Remove All Tasks</button>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="header">
+      <h1>Smart Task Manager ✨</h1>
+      <div class="theme-toggle" onclick="toggleDarkMode()">🌙</div>
+    </div>
+
+    <div class="progress-container">
+      <div class="progress-bar" id="progress-bar"></div>
+    </div>
+
+    <!-- Add Task + Aside -->
+    <div class="add-task-container" id="add-section">
+      <div class="task-form">
+        <input type="text" id="taskTitle" placeholder="Enter your task...">
+        <label>Category:</label>
+        <select id="taskCategory">
+          <option value="personal">Personal</option>
+          <option value="Professional">Professional</option>
+        </select>
+        <label>Due Date:</label>
+        <input type="date" id="taskDate">
+        <label>Due Time:</label>
+        <div style="display:flex; gap:10px;">
+          <input type="time" id="taskTime" style="flex:2;">
+          <select id="ampm" style="flex:1;">
+            <option value="AM">AM</option>
+            <option value="PM">PM</option>
+          </select>
+        </div>
+        <button onclick="addTask()">+ Add Task</button>
+      </div>
+
+      <aside>
+        <img src="https://media.istockphoto.com/id/1455356443/vector/collection-business-doodle-guy-office-worker-with-arrows-money-coins-and-resume-concept-of.jpg?s=612x612&w=0&k=20&c=3oPibhTNF-U_HOQWYy8vw778zVab94HfZ6IihwF7q-U=" alt="Motivational Task Image">
+      </aside>
+    </div>
+
+    <!-- Task List Section -->
+    <div id="task-section" style="display:none;">
+      <ul class="task-list" id="taskList"></ul>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+let currentFilter = 'add';
+
+function saveTasks() {
+  localStorage.setItem('tasks', JSON.stringify(tasks));
+  updateProgress();
+}
+
+function showToast(message) {
+  const toast = document.getElementById('toast');
+  toast.textContent = message;
+  toast.classList.add('show');
+  setTimeout(()=>toast.classList.remove('show'),2500);
+}
+
+function addTask(){
+  const title=document.getElementById('taskTitle').value.trim();
+  const category=document.getElementById('taskCategory').value;
+  const date=document.getElementById('taskDate').value;
+  const time=document.getElementById('taskTime').value;
+  const ampm=document.getElementById('ampm').value;
+  if(!title||!date||!time) return alert('Please fill all fields!');
+  const task={id:Date.now(),title,category,date,time:`${time} ${ampm}`,completed:false,important:false};
+  tasks.push(task);
+  saveTasks();
+  showToast('✅ Task added successfully!');
+  document.getElementById('taskTitle').value='';
+  document.getElementById('taskDate').value='';
+  document.getElementById('taskTime').value='';
+}
+
+function editTask(id){
+  const index=tasks.findIndex(t=>t.id===id);
+  if(index===-1) return;
+  const task=tasks[index];
+  const newTitle=prompt("Edit Title:",task.title);
+  const newCategory=prompt("Edit Category (personal/Professional):",task.category);
+  const newDate=prompt("Edit Date (YYYY-MM-DD):",task.date);
+  const newTime=prompt("Edit Time (HH:MM AM/PM):",task.time);
+  if(newTitle && newCategory && newDate && newTime){
+    tasks[index]={...task,title:newTitle,category:newCategory,date:newDate,time:newTime};
+    saveTasks();
+    renderTasks(currentFilter);
+    showToast('✏️ Task updated!');
+  }
+}
+
+function renderTasks(filter='all'){
+  let filtered=tasks;
+  if(filter==='personal') filtered=tasks.filter(t=>t.category==='personal');
+  else if(filter==='Professional') filtered=tasks.filter(t=>t.category==='Professional');
+  else if(filter==='completed') filtered=tasks.filter(t=>t.completed);
+  else if(filter==='incomplete') filtered=tasks.filter(t=>!t.completed);
+  else if(filter==='important') filtered=tasks.filter(t=>t.important);
+  const list=document.getElementById('taskList');
+  list.innerHTML='';
+  filtered.forEach(task=>{
+    const li=document.createElement('li');
+    li.className=`task-item ${task.completed?'completed':''}`;
+    li.innerHTML=`
+      <div class="task-info">
+        <h4>${task.title}</h4>
+        <small>Category: ${task.category.toUpperCase()}</small>
+        <small>Due: ${task.date} ${task.time}</small>
+      </div>
+      <div class="task-actions">
+        <button class="done" onclick="toggleComplete(${task.id})">✔️</button>
+        <button class="important" onclick="toggleImportant(${task.id})">⭐</button>
+        <button class="edit" onclick="editTask(${task.id})">✏️</button>
+        <button class="delete" onclick="deleteTask(${task.id})">🗑</button>
+      </div>`;
+    list.appendChild(li);
+  });
+  updateProgress();
+}
+
+function toggleComplete(id){
+  const index=tasks.findIndex(t=>t.id===id);
+  if(index===-1) return;
+  tasks[index].completed=!tasks[index].completed;
+  saveTasks();
+  renderTasks(currentFilter);
+}
+
+function toggleImportant(id){
+  const index=tasks.findIndex(t=>t.id===id);
+  if(index===-1) return;
+  tasks[index].important=!tasks[index].important;
+  saveTasks();
+  renderTasks(currentFilter);
+}
+
+function deleteTask(id){
+  const index=tasks.findIndex(t=>t.id===id);
+  if(index===-1) return;
+  if(confirm('Are you sure to delete this task?')){
+    tasks.splice(index,1);
+    saveTasks();
+    renderTasks(currentFilter);
+  }
+}
+
+function clearAll(){
+  if(confirm('Delete all tasks?')){
+    tasks=[];
+    saveTasks();
+    renderTasks(currentFilter);
+  }
+}
+
+function updateProgress(){
+  const completed=tasks.filter(t=>t.completed).length;
+  const percent=tasks.length?(completed/tasks.length)*100:0;
+  document.getElementById('progress-bar').style.width=percent+'%';
+}
+
+function showSection(section,element){
+  document.querySelectorAll('.sidebar ul li').forEach(li=>li.classList.remove('active'));
+  element.classList.add('active');
+  document.getElementById('add-section').style.display=(section==='add')?'flex':'none';
+  document.getElementById('task-section').style.display=(section==='add')?'none':'block';
+  currentFilter=section;
+  if(section!=='add') renderTasks(currentFilter);
+}
+
+function toggleDarkMode(){
+  document.body.classList.toggle('dark');
+  document.querySelector('.theme-toggle').textContent=document.body.classList.contains('dark')?'☀️':'🌙';
+}
+
+renderTasks(currentFilter);
+</script>
+</body>
+</html>
